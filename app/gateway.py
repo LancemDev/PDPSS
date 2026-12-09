@@ -231,7 +231,8 @@ def submit_run(
             if batch.status not in ("sent", "partial", "failed"):
                 batch.status = "failed"
                 db.commit()
-    db.refresh_all()
+    for batch in batches:
+        db.refresh(batch)
     return batches
 
 
