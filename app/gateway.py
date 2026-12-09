@@ -190,7 +190,11 @@ def submit_run(
             payload = {"run_id": run_id, "records": [_record_payload(r) for r in records]}
             headers = {"Idempotency-Key": batch.idempotency_key}
 
-            while batch.attempts < cfg.gateway_max_attempts:
+            # Max attempts applies per submit_run call (so a failed batch
+            # can be re-submitted later); batch.attempts stays cumulative.
+            tries = 0
+            while tries < cfg.gateway_max_attempts:
+                tries += 1
                 batch.attempts += 1
                 db.commit()  # attempt + key durable before sending
                 try:
@@ -199,8 +203,8 @@ def submit_run(
                     batch.last_http_status = None
                     batch.last_error = f"{type(exc).__name__}: {exc}"
                     db.commit()
-                    if batch.attempts < cfg.gateway_max_attempts:
-                        sleeper(_backoff(cfg, batch.attempts, None))
+                    if tries < cfg.gateway_max_attempts:
+                        sleeper(_backoff(cfg, tries, None))
                     continue
 
                 batch.last_http_status = response.status_code
@@ -219,8 +223,8 @@ def submit_run(
                 batch.last_error = f"HTTP {response.status_code}: {response.text[:500]}"
                 db.commit()
                 if response.status_code in (429, 503):
-                    if batch.attempts < cfg.gateway_max_attempts:
-                        sleeper(_backoff(cfg, batch.attempts, response))
+                    if tries < cfg.gateway_max_attempts:
+                        sleeper(_backoff(cfg, tries, response))
                     continue
                 batch.status = "failed"  # other 4xx/5xx: record, do not retry
                 db.commit()
