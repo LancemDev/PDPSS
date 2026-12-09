@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pdpss-postgres
+    environment:
+      POSTGRES_USER: pdpss
+      POSTGRES_PASSWORD: pdpss
+      POSTGRES_DB: pdpss
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pdpss -d pdpss"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pdpss_pgdata:/var/lib/postgresql/data
+
+volumes:
+  pdpss_pgdata:
