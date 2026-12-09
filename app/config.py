@@ -7,7 +7,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql+psycopg://pdpss:pdpss@localhost:5433/pdpss"
-    gateway_base_url: str = "http://localhost:8001"
+    # 127.0.0.1 not "localhost": on some systems localhost resolves to
+    # IPv6 ::1 first and httpx does not fall back to IPv4.
+    gateway_base_url: str = "http://127.0.0.1:8001"
     gateway_timeout_seconds: float = 10.0
     gateway_max_attempts: int = 5
     gateway_batch_size: int = 50
