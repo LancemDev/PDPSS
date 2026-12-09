@@ -16,5 +16,19 @@ services:
     volumes:
       - pdpss_pgdata:/var/lib/postgresql/data
 
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://pdpss:pdpss@postgres:5432/pdpss
+      # Mock gateway is run on the host (`python mock_gateway.py`).
+      GATEWAY_BASE_URL: http://host.docker.internal:8001
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pdpss_pgdata:
