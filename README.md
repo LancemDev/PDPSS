@@ -29,7 +29,7 @@ python mock_gateway.py --port 8001   # stdlib-only mock included in this repo
 ```
 
 > The assessment pack's own `mock_gateway.py` can be run the same way
-> instead. See **Swapping in the pack's gateway** below — the payload builder
+> instead. See **Swapping in the pack's files** below — the payload builder
 > is isolated in one function.
 
 ### Terminal 1 — API
@@ -40,7 +40,7 @@ uvicorn app.main:app --reload --port 8000
 
 Interactive docs: <http://127.0.0.1:8000/docs>
 
-Dashboard (upload, runs, exceptions filter, employee lookup):
+Dashboard (upload, runs, exceptions filter, employee lookup, report links):
 <http://127.0.0.1:8000/dashboard> (also `/`, which redirects there)
 
 ### Terminal 3 — use it
@@ -52,7 +52,8 @@ curl -F file=@sample_data/payroll_sample.csv "http://127.0.0.1:8000/runs?submit=
 curl http://127.0.0.1:8000/runs/1
 curl http://127.0.0.1:8000/runs/1/exceptions
 curl "http://127.0.0.1:8000/runs/1/exceptions?category=conflict"
-curl http://127.0.0.1:8000/employees/A100000003C/summary   # PAYE by month
+curl http://127.0.0.1:8000/employees/A347712782A/summary   # PAYE by month
+curl "http://127.0.0.1:8000/runs/1/report?format=html"     # data-quality report
 
 # Re-submit a run (safe: sent batches skipped, failed batches reuse keys)
 curl -X POST http://127.0.0.1:8000/runs/1/submit
@@ -68,10 +69,11 @@ python -m pytest -q
 ```
 
 57 tests: calculation worked examples + band boundaries, every cleaning fix
-and rejection reason, API/pipeline integration, same-file-twice safety, and
-gateway retry/idempotency/`Retry-After`/partial-rejection behaviour. Tests
-use a throwaway SQLite database (set in `tests/conftest.py` before app
-import) so they are hermetic; the same models run on PostgreSQL above.
+and rejection reason, API/pipeline integration, dashboard/report rendering,
+same-file-twice safety, and gateway retry/idempotency/`Retry-After`/
+partial-rejection behaviour. Tests use a throwaway SQLite database (set in
+`tests/conftest.py` before app import) so they are hermetic; the same models
+run on PostgreSQL above.
 
 ### CLI alternative (no HTTP server needed)
 
@@ -152,6 +154,10 @@ CSV ─► cleaning ─► validation ─► classify ─► PAYE calc ─► Po
   attempt count is stored). Other 4xx are recorded as failed, not retried.
   Receipts are stored per batch; per-record gateway rejections become
   `run_exceptions` rows (`gateway_rejected`) — nothing is lost.
+- **`app/dashboard.py` / `app/report.py`** — dependency-free HTML surfaces:
+  the `/dashboard` client and a print-ready per-run data-quality report (also
+  Markdown). Both read the same run/exception rows the API exposes, including
+  the counts chart and reasons breakdown.
 - **Database** (`app/models.py`): `runs`, `run_exceptions`,
   `payroll_records` (money as `NUMERIC(12,2)`), `submission_batches`,
   `submission_batch_records` (stable batch membership, so keys never shift
@@ -208,8 +214,8 @@ records.
 
 The included `sample_data/payroll_sample.csv` is the supplied 64-row file.
 A fresh database run on it reports 47 loaded / 11 rejected / 2 duplicates /
-4 conflicts. `scripts/generate_sample.py` and the saved `output/` artifacts
-belong to the earlier synthetic sample.
+4 conflicts. `scripts/generate_sample.py` built the earlier synthetic sample;
+the saved `output/` artifacts now come from the supplied file.
 
 ## Project structure
 
@@ -227,33 +233,33 @@ app/
   config.py      env-based settings
   schemas.py     response models
   dashboard.py   single-page HTML dashboard served at /dashboard
+  report.py      per-run HTML/Markdown data-quality report
   cli.py         command-line runner + output artifacts
 mock_gateway.py  stdlib-only mock gateway (pack-compatible contract)
 migrations/      Alembic initial schema
 sample_data/     supplied 64-row sample
 output/          one full run's summary + exceptions
-tests/           57 tests (calc, cleaning, API, gateway)
+tests/           57 tests (calc, cleaning, API, reports, gateway)
 scripts/         sample generator
 ```
 
-## What I would do with more time
+## What I'd do next (deliberately out of scope for the timebox)
 
-- Scheduled generation and email/Slack delivery of the per-run report.
-- Structured JSON logging and pagination/filtering on exceptions endpoint;
-  auth on upload endpoints.
-- Background job queue for large files + a dead-letter replay for failed batches.
-- Per-record submission history table (who sent what, when, receipt per record).
-- CI: run pytest + a Postgres-backed smoke test on GitHub Actions.
+1. **Hardening** — auth and rate limits on upload/submit endpoints.
+2. **Scale** — background queue for large files; dead-letter replay for
+   exhausted gateway batches.
+3. **Observability** — structured JSON logs + metrics; pagination/filtering on
+   the exceptions endpoint.
+4. **Audit** — per-record submission history (who sent what, when, receipt).
+5. **CI** — pytest + a Postgres-backed smoke test in GitHub Actions.
+6. **Delivery** — scheduled report generation + email/Slack.
 
 ## How I worked
 
-Built with AI pair-programming assistance (OpenCode/Muse) for planning,
-drafting code/tests/docs, and debugging — including catching a real bug
-where exhausted gateway batches could never be re-submitted. Every behaviour
-was verified locally: 57 passing tests, plus a live PostgreSQL + mock-gateway
-run whose output is saved in `output/`. Package documentation (FastAPI,
-SQLAlchemy, httpx) was consulted for API details. I can explain and change
-any part of the code live — see commit history (`git log --oneline`): each
-small step was committed separately (scaffold → calculation → cleaning →
-models → pipeline → API/gateway → tests → sample data → CLI → migrations →
-verified full run), then pushed once at the end.
+- Built with AI pair-programming (OpenCode/Muse) for planning, drafting,
+  tests and debugging — including catching a real bug where exhausted gateway
+  batches could never be re-submitted.
+- Every behaviour was verified locally: 57 passing tests plus a live
+  PostgreSQL + mock-gateway run, with the artifacts saved in `output/`.
+- I can explain and change any part of the code live; commits are small and
+  stepwise (`git log --oneline`).
