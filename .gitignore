@@ -8,3 +8,5 @@ __pycache__/
 data/
 .DS_Store
 *.egg-info/
+sample_data/*.csv
+*.csv
