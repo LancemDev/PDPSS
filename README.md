@@ -89,20 +89,16 @@ python mock_gateway.py      # gateway still runs on the host
 ## Full-run evidence in this repo
 
 `output/run_1_summary.json` and `output/run_1_exceptions.csv` are the output
-of one full run against PostgreSQL + the mock gateway on an **earlier**
-synthetic 64-row sample (kept as historical evidence):
+of one full run against PostgreSQL + the mock gateway on the supplied 64-row
+sample:
 
-- counts: `rows_read=64, loaded=44, rejected=12, duplicates_dropped=4, conflicts=4`
-- 1 batch of 44 records, status `sent`, `attempts=2` (first attempt got the
+- counts: `rows_read=64, loaded=47, rejected=11, duplicates_dropped=2, conflicts=4`
+- 1 batch of 47 records, status `sent`, `attempts=2` (first attempt got the
   mock's simulated 503 + `Retry-After: 1`, retry with the **same**
-  idempotency key succeeded), receipt stored.
+  idempotency key succeeded), receipt stored, 47 accepted / 0 rejected.
 - Re-uploading the same file afterwards: run 2 reports identical counts,
-  `payroll_records` stays at 44 rows, gateway still has exactly 1 key seen —
+  `payroll_records` stays at 47 rows, gateway still has exactly 1 key seen —
   nothing is duplicated or re-submitted.
-
-The current `sample_data/payroll_sample.csv` is the supplied 64-row file; a
-fresh run on it reports `loaded=47, rejected=11, duplicates_dropped=2,
-conflicts=4` (the artifacts above still describe the earlier sample).
 
 ## API
 

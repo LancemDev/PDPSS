@@ -3,205 +3,217 @@
   "filename": "payroll_sample.csv",
   "status": "completed",
   "rows_read": 64,
-  "loaded": 44,
-  "rejected": 12,
-  "duplicates_dropped": 4,
+  "loaded": 47,
+  "rejected": 11,
+  "duplicates_dropped": 2,
   "conflicts": 4,
   "error": null,
-  "created_at": "2026-12-09T20:02:03.972314Z",
-  "finished_at": "2026-12-09T20:02:04.066694Z",
+  "created_at": "2026-12-10T10:26:07.113984Z",
+  "finished_at": "2026-12-10T10:26:07.210556Z",
   "batches": [
     {
       "id": 1,
       "run_id": 1,
       "batch_index": 0,
-      "idempotency_key": "pdpss-812d7a3dc3aa2ee6fbe8e27967df7ddd27de170267ffbe37c500ce4d07d008a6",
+      "idempotency_key": "pdpss-d15a415fd044e1cb214d720ede28318cbbe1ea37914303b2ea14a56cf55a98f4",
       "status": "sent",
-      "record_count": 44,
+      "record_count": 47,
       "attempts": 2,
       "last_http_status": 200,
       "last_error": null,
       "receipt": {
-        "receipt_id": "mock-fbe3d402d85a4aa8",
-        "idempotency_key": "pdpss-812d7a3dc3aa2ee6fbe8e27967df7ddd27de170267ffbe37c500ce4d07d008a6",
-        "accepted_count": 44,
+        "receipt_id": "mock-5f533ddf9befbca6",
+        "idempotency_key": "pdpss-d15a415fd044e1cb214d720ede28318cbbe1ea37914303b2ea14a56cf55a98f4",
+        "accepted_count": 47,
         "rejected_count": 0,
         "accepted": [
           {
-            "pin": "A100000001A",
-            "period": "2026-01"
-          },
-          {
-            "pin": "A100000002B",
-            "period": "2026-02"
-          },
-          {
-            "pin": "A100000003C",
-            "period": "2026-03"
-          },
-          {
-            "pin": "A100000010B",
-            "period": "2026-01"
-          },
-          {
-            "pin": "A100000011B",
-            "period": "2026-02"
-          },
-          {
-            "pin": "A100000012B",
-            "period": "2026-03"
-          },
-          {
-            "pin": "A100000013B",
-            "period": "2026-04"
-          },
-          {
-            "pin": "A100000014B",
-            "period": "2026-05"
-          },
-          {
-            "pin": "A100000015B",
-            "period": "2026-06"
-          },
-          {
-            "pin": "A100000016B",
-            "period": "2026-07"
-          },
-          {
-            "pin": "A100000017B",
+            "pin": "A104615284S",
             "period": "2026-08"
           },
           {
-            "pin": "A100000018B",
+            "pin": "A104615284S",
             "period": "2026-09"
           },
           {
-            "pin": "A100000019B",
-            "period": "2026-10"
-          },
-          {
-            "pin": "A100000020B",
-            "period": "2026-11"
-          },
-          {
-            "pin": "A100000021B",
-            "period": "2026-12"
-          },
-          {
-            "pin": "A100000022B",
-            "period": "2026-01"
-          },
-          {
-            "pin": "A100000023B",
-            "period": "2026-02"
-          },
-          {
-            "pin": "A100000024B",
-            "period": "2026-03"
-          },
-          {
-            "pin": "A100000025B",
-            "period": "2026-04"
-          },
-          {
-            "pin": "A100000026B",
-            "period": "2026-05"
-          },
-          {
-            "pin": "A100000027B",
-            "period": "2026-06"
-          },
-          {
-            "pin": "A100000028B",
-            "period": "2026-07"
-          },
-          {
-            "pin": "A100000029B",
+            "pin": "A132931336J",
             "period": "2026-08"
           },
           {
-            "pin": "A100000030B",
-            "period": "2026-09"
-          },
-          {
-            "pin": "A100000031B",
+            "pin": "A132931336J",
             "period": "2026-10"
           },
           {
-            "pin": "A100000032B",
-            "period": "2026-11"
-          },
-          {
-            "pin": "A100000033B",
-            "period": "2026-12"
-          },
-          {
-            "pin": "A100000034B",
-            "period": "2026-01"
-          },
-          {
-            "pin": "A100000035B",
-            "period": "2026-02"
-          },
-          {
-            "pin": "A100000036B",
-            "period": "2026-03"
-          },
-          {
-            "pin": "A100000037B",
-            "period": "2026-04"
-          },
-          {
-            "pin": "A100000038B",
-            "period": "2026-05"
-          },
-          {
-            "pin": "A100000039B",
-            "period": "2026-06"
-          },
-          {
-            "pin": "A100000040B",
-            "period": "2026-07"
-          },
-          {
-            "pin": "A100000041B",
+            "pin": "A230530419E",
             "period": "2026-08"
           },
           {
-            "pin": "A100000042B",
+            "pin": "A230530419E",
             "period": "2026-09"
           },
           {
-            "pin": "A100000043B",
+            "pin": "A230530419E",
             "period": "2026-10"
           },
           {
-            "pin": "A100000044B",
-            "period": "2026-11"
+            "pin": "A237384804Y",
+            "period": "2026-09"
           },
           {
-            "pin": "A100000045B",
-            "period": "2026-12"
+            "pin": "A237384804Y",
+            "period": "2026-10"
           },
           {
-            "pin": "A100000046B",
-            "period": "2026-01"
+            "pin": "A258409929U",
+            "period": "2026-08"
           },
           {
-            "pin": "A100000047B",
-            "period": "2026-02"
+            "pin": "A258409929U",
+            "period": "2026-09"
           },
           {
-            "pin": "A100000048B",
-            "period": "2026-03"
+            "pin": "A258409929U",
+            "period": "2026-10"
           },
           {
-            "pin": "A100000049B",
-            "period": "2026-04"
+            "pin": "A347712782A",
+            "period": "2026-08"
           },
           {
-            "pin": "P100000004D",
-            "period": "2026-04"
+            "pin": "A347712782A",
+            "period": "2026-09"
+          },
+          {
+            "pin": "A450047120N",
+            "period": "2026-08"
+          },
+          {
+            "pin": "A450047120N",
+            "period": "2026-09"
+          },
+          {
+            "pin": "A730573909G",
+            "period": "2026-08"
+          },
+          {
+            "pin": "A730573909G",
+            "period": "2026-09"
+          },
+          {
+            "pin": "A730573909G",
+            "period": "2026-10"
+          },
+          {
+            "pin": "A876309003C",
+            "period": "2026-08"
+          },
+          {
+            "pin": "A876309003C",
+            "period": "2026-09"
+          },
+          {
+            "pin": "A881836553Q",
+            "period": "2026-08"
+          },
+          {
+            "pin": "A881836553Q",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P063996269Z",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P063996269Z",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P066423868R",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P066423868R",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P066423868R",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P126478448V",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P126478448V",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P455824009B",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P455824009B",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P465623510M",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P465623510M",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P465623510M",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P499936196P",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P499936196P",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P499936196P",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P624488420K",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P624488420K",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P625763863X",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P625763863X",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P625763863X",
+            "period": "2026-10"
+          },
+          {
+            "pin": "P698935572H",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P698935572H",
+            "period": "2026-09"
+          },
+          {
+            "pin": "P921773490F",
+            "period": "2026-08"
+          },
+          {
+            "pin": "P921773490F",
+            "period": "2026-09"
           }
         ],
         "rejected": []
