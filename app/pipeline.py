@@ -7,6 +7,13 @@ with different salaries contributes 2 and loads 0), and ``loaded`` is the
 number of unique valid non-conflicting rows accepted from the file.
 Re-running the same file reproduces the same counts and creates no new
 payroll_records (unique pin+period constraint + upsert below).
+
+Pipeline steps (see process_csv):
+  1. parse CSV + map header aliases (parse_csv_text)
+  2. clean + validate each row (clean_and_validate_row)
+  3. classify: rejected / duplicate / conflict / candidate (classify_rows)
+  4. persist: run + exceptions, then calculate PAYE and upsert records
+  5. return run with counts (gateway submission is a separate step)
 """
 
 import csv
@@ -141,6 +148,7 @@ def process_csv(db: Session, filename: str, text: str) -> Run:
     db.add(run)
     db.flush()
 
+    # STEP 1 — parse CSV and map headers to canonical fields.
     try:
         parsed = parse_csv_text(text)
     except ValueError as exc:
@@ -150,9 +158,13 @@ def process_csv(db: Session, filename: str, text: str) -> Run:
         db.commit()
         raise
 
+    # STEP 2 — clean what is safely fixable and collect validation reasons.
     cleaned = [clean_and_validate_row(line, raw) for line, raw in parsed]
+
+    # STEP 3 — classify each row: rejected, duplicate, conflict, or candidate.
     result = classify_rows(cleaned)
 
+    # STEP 4a — persist every non-loaded row with its reason (no silent drops).
     for row in result.rejected:
         _add_exception(db, run.id, "rejected", row, ";".join(row.reasons))
     for row in result.duplicates:
@@ -165,6 +177,7 @@ def process_csv(db: Session, filename: str, text: str) -> Run:
         _add_exception(db, run.id, "conflict", row, f"CONFLICTING_SALARIES:{amounts}")
 
     for row in result.candidates:
+        # STEP 4b — calculate PAYE from gross (pure Decimal function).
         calc = calculate_paye(row.gross_salary)
         existing = (
             db.query(PayrollRecord)
@@ -172,6 +185,7 @@ def process_csv(db: Session, filename: str, text: str) -> Run:
             .one_or_none()
         )
         if existing is None:
+            # STEP 4c — insert new record (unique pin+period protects reruns).
             db.add(
                 PayrollRecord(
                     pin=row.pin,
