@@ -1,7 +1,5 @@
 # PDPSS — Payroll Data Pipeline and Submission Service
 
-Etaxfiler Software Development Internship — **Track B: Data & Integration**.
-
 A FastAPI + PostgreSQL backend that ingests a messy payroll CSV, cleans and
 validates every row, stores clean rows idempotently, calculates monthly PAYE
 with `Decimal` arithmetic, exposes the results over an API, and submits
@@ -19,6 +17,7 @@ docker compose up -d postgres        # Postgres 16 on localhost:5433
 cp .env.example .env                 # defaults already match docker-compose
 python3 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
+                                     # fish: source .venv/bin/activate.fish
 pip install -e ".[dev]"
 alembic upgrade head                 # create tables via migration
 ```
@@ -40,6 +39,9 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 Interactive docs: <http://127.0.0.1:8000/docs>
+
+Dashboard (upload, runs, exceptions filter, employee lookup):
+<http://127.0.0.1:8000/dashboard> (also `/`, which redirects there)
 
 ### Terminal 3 — use it
 
@@ -65,7 +67,7 @@ exactly — no float artefacts.
 python -m pytest -q
 ```
 
-55 tests: calculation worked examples + band boundaries, every cleaning fix
+57 tests: calculation worked examples + band boundaries, every cleaning fix
 and rejection reason, API/pipeline integration, same-file-twice safety, and
 gateway retry/idempotency/`Retry-After`/partial-rejection behaviour. Tests
 use a throwaway SQLite database (set in `tests/conftest.py` before app
@@ -87,8 +89,8 @@ python mock_gateway.py      # gateway still runs on the host
 ## Full-run evidence in this repo
 
 `output/run_1_summary.json` and `output/run_1_exceptions.csv` are the output
-of one full run against PostgreSQL + the mock gateway on the synthetic
-64-row sample:
+of one full run against PostgreSQL + the mock gateway on an **earlier**
+synthetic 64-row sample (kept as historical evidence):
 
 - counts: `rows_read=64, loaded=44, rejected=12, duplicates_dropped=4, conflicts=4`
 - 1 batch of 44 records, status `sent`, `attempts=2` (first attempt got the
@@ -97,6 +99,10 @@ of one full run against PostgreSQL + the mock gateway on the synthetic
 - Re-uploading the same file afterwards: run 2 reports identical counts,
   `payroll_records` stays at 44 rows, gateway still has exactly 1 key seen —
   nothing is duplicated or re-submitted.
+
+The current `sample_data/payroll_sample.csv` is the supplied 64-row file; a
+fresh run on it reports `loaded=47, rejected=11, duplicates_dropped=2,
+conflicts=4` (the artifacts above still describe the earlier sample).
 
 ## API
 
@@ -107,8 +113,16 @@ of one full run against PostgreSQL + the mock gateway on the synthetic
 | `GET /runs` | List runs (newest first) |
 | `GET /runs/{id}/exceptions?category=` | Every rejected/duplicate/conflicting/gateway-rejected row with line number, category, reason, raw row |
 | `POST /runs/{id}/submit` | (Re)submit not-yet-sent batches |
+| `GET /runs/{id}/report?format=html\|md` | Standalone data-quality report: counts chart, reasons breakdown, full exception table (print-ready HTML or Markdown; `download=true` to attach) |
 | `GET /employees/{pin}/summary` | PAYE and gross by month + totals (PIN case-insensitive) |
 | `GET /health` | Liveness |
+
+The HTML dashboard at `/dashboard` is a thin client over these same endpoints
+(upload, runs list, run counts, exceptions with category filter, re-submit,
+employee lookup, report links). It is a single dependency-free page served by
+the API — no Jinja templates, build step, or second process. The dashboard and
+reports use the Kikin visual system (Forest Ink, Paper Cream, Meadow accent,
+condensed display type).
 
 ## Design
 
@@ -187,20 +201,19 @@ records.
 
 ## Swapping in the pack's files
 
-1. **Sample CSV**: replace `sample_data/payroll_sample.csv` with the pack's
-   file and re-run. If its headers differ from the aliases above, add them
-   to `HEADER_ALIASES` in `app/pipeline.py`. Regenerate expectations with
-   `python scripts/generate_sample.py` first to see the synthetic counts.
+1. **Sample CSV**: the included `sample_data/payroll_sample.csv` is the
+   supplied file. Swapping in another one is a drop-in; if its headers differ
+   from the aliases above, add them to `HEADER_ALIASES` in `app/pipeline.py`.
 2. **Mock gateway**: run theirs (`python mock_gateway.py`) instead of the
    included one. If its expected payload/receipt fields differ, adjust the
    single `_record_payload` builder (and, if needed, receipt parsing in
    `_apply_receipt`) in `app/gateway.py`. Retry/idempotency semantics are
    unchanged.
 
-The included `sample_data/payroll_sample.csv` is a deterministic synthetic
-stand-in (built by `scripts/generate_sample.py`, seed 42) covering every
-problem class named in the brief: 44 loaded / 12 rejected / 4 duplicates /
-4 conflicts, including the brief's four worked PAYE examples.
+The included `sample_data/payroll_sample.csv` is the supplied 64-row file.
+A fresh database run on it reports 47 loaded / 11 rejected / 2 duplicates /
+4 conflicts. `scripts/generate_sample.py` and the saved `output/` artifacts
+belong to the earlier synthetic sample.
 
 ## Project structure
 
@@ -217,18 +230,19 @@ app/
   database.py    engine/session
   config.py      env-based settings
   schemas.py     response models
+  dashboard.py   single-page HTML dashboard served at /dashboard
   cli.py         command-line runner + output artifacts
 mock_gateway.py  stdlib-only mock gateway (pack-compatible contract)
 migrations/      Alembic initial schema
-sample_data/     synthetic 64-row sample
+sample_data/     supplied 64-row sample
 output/          one full run's summary + exceptions
-tests/           55 tests (calc, cleaning, API, gateway)
+tests/           57 tests (calc, cleaning, API, gateway)
 scripts/         sample generator
 ```
 
 ## What I would do with more time
 
-- Data-quality HTML/Markdown report per run (counts chart, reasons breakdown).
+- Scheduled generation and email/Slack delivery of the per-run report.
 - Structured JSON logging and pagination/filtering on exceptions endpoint;
   auth on upload endpoints.
 - Background job queue for large files + a dead-letter replay for failed batches.
@@ -240,7 +254,7 @@ scripts/         sample generator
 Built with AI pair-programming assistance (OpenCode/Muse) for planning,
 drafting code/tests/docs, and debugging — including catching a real bug
 where exhausted gateway batches could never be re-submitted. Every behaviour
-was verified locally: 55 passing tests, plus a live PostgreSQL + mock-gateway
+was verified locally: 57 passing tests, plus a live PostgreSQL + mock-gateway
 run whose output is saved in `output/`. Package documentation (FastAPI,
 SQLAlchemy, httpx) was consulted for API details. I can explain and change
 any part of the code live — see commit history (`git log --oneline`): each

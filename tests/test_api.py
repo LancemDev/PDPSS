@@ -62,6 +62,47 @@ def test_not_found_and_bad_file(client):
     assert r.status_code == 400
 
 
+def test_dashboard_is_served_and_root_redirects(client):
+    r = client.get("/dashboard")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert "Runs Dashboard" in r.text
+    assert "/runs" in r.text and "/employees/" in r.text
+    assert 'id="upload-status"' in r.text and "indeterminate" in r.text
+
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code in (301, 302, 307)
+    assert r.headers["location"] == "/dashboard"
+
+
+def test_run_report_html_and_markdown(client):
+    run = upload(client).json()
+    rid = run["id"]
+
+    html = client.get(f"/runs/{rid}/report?format=html")
+    assert html.status_code == 200
+    assert html.headers["content-type"].startswith("text/html")
+    assert f"Run #{rid}" in html.text
+    assert "Counts chart" in html.text
+    assert "Reasons breakdown" in html.text
+    assert (
+        "rows_read (6) = loaded (2) + rejected (1) + duplicates (1) + conflicts (2)"
+        in html.text
+    )
+
+    md = client.get(f"/runs/{rid}/report?format=md")
+    assert md.status_code == 200
+    assert md.headers["content-type"].startswith("text/markdown")
+    assert f"# Payroll data-quality report — run #{rid}" in md.text
+    assert "INVALID_PIN" in md.text
+
+    attachment = client.get(f"/runs/{rid}/report?format=md&download=true")
+    assert attachment.headers["content-disposition"].startswith("attachment;")
+
+    assert client.get("/runs/999/report").status_code == 404
+    assert client.get(f"/runs/{rid}/report?format=pdf").status_code == 422
+
+
 def test_rerunning_same_file_creates_no_duplicates(client, db):
     first = upload(client).json()
     second = upload(client).json()
